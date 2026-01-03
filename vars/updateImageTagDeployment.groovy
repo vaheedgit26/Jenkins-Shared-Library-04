@@ -1,0 +1,33 @@
+#!/usr/bin/env groovy
+import com.sharedlib.UpdateImageTag
+
+def call(Map config = [:]) {
+
+    def required = [
+        "DEPLOYMENT_FILE",
+        "TAGGED_IMAGE",
+        "GIT_REPO_NAME",
+        "GIT_BRANCH_NAME",
+        "MY_GIT_LATEST_COMMIT_ID",
+        "VERSION_CONTROL_SYSTEM",
+        "GIT_DEPLOY_HTTPS_CREDS"
+    ]
+
+    required.each { key ->
+        if (!config[key]?.toString()?.trim()) {
+            script.error("❌ UPDATE IMAGE TAG DEPLOYMENT: Missing required parameter '${key}' (src/com/sharedlib)")
+        }
+    }
+
+    def updater = new UpdateImageTag(this)
+    def deploymentFilePath = "${env.WORKSPACE}/${config.DEPLOYMENT_FILE?.trim()}"   
+    
+    if (fileExists(deploymentFilePath)) {
+        echo "✅ Found given Deployment file:${config.DEPLOYMENT_FILE} at: ${deploymentFilePath}" 
+        
+        echo "TAGGED_IMAGE = ${config.TAGGED_IMAGE}"
+        
+        updater.updateImageTag(config)    
+        
+    } else { error "Not found given Deployment file: ${config.DEPLOYMENT_FILE} at: ${deploymentFilePath}"}  
+}
